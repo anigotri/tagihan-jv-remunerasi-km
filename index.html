@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tagihan JV - Remunerasi Komite Manajemen</title>
+<meta name="claude:search" content="Aplikasi web kecil untuk membuat satu paket tagihan bulanan ke dua JV dari satu kali input: nomor dokumen, tanggal, nominal, deskripsi dan terbilang dibuat otomatis, lalu dicek konsistensinya. Ada tab input, dokumen, cek, dan daftar tagihan. Tampilan bersih, terang, bisa dipakai di HP dan laptop. Mirip kalkulator invoice atau generator dokumen penagihan.">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1c1a;--mute:#6b6a64;--line:#e2e0d8;--acc:#1f5f4a;--acc2:#e8f1ed;--bad:#b3261e;--bad2:#fbeceb;--ok:#1f7a4d;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#1f1f1c;--ink:#efeee9;--mute:#a09f97;--line:#34332f;--acc:#6cc3a3;--acc2:#1f2f29;--bad:#ff8a80;--bad2:#3a1f1d;--ok:#7bd8a3;--warn:#e8b45a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.top{padding:18px 16px 8px;max-width:1100px;margin:0 auto}
+header.top h1{font-size:20px;margin:0 0 2px}
+header.top p{margin:0;color:var(--mute);font-size:13px}
+.demo{display:inline-block;background:var(--acc2);color:var(--acc);border-radius:99px;padding:2px 10px;font-size:12px;margin-top:6px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;max-width:1100px;margin:6px auto 0;padding:0 12px;border-bottom:1px solid var(--line)}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:inherit;color:var(--mute);cursor:pointer;white-space:nowrap}
+nav.tabs button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:14px 12px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+label{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;min-width:0}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}
+button.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer}
+@media (prefers-color-scheme:dark){button.btn{color:#10201a}}
+button.btn.sec{background:var(--acc2);color:var(--acc)}
+button.btn.danger{background:var(--bad2);color:var(--bad)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mem{display:grid;grid-template-columns:2fr 1.4fr 1.2fr auto;gap:8px;margin-bottom:8px;align-items:end}
+@media (max-width:640px){.mem{grid-template-columns:1fr 1fr}.mem .x{grid-column:span 2}}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px}
+.kpi{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi div{background:var(--bg);border-radius:10px;padding:10px}
+.kpi small{color:var(--mute);display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+.chk{display:flex;gap:10px;padding:8px 10px;border-radius:8px;margin-bottom:6px;align-items:flex-start}
+.chk.ok{background:var(--acc2)}.chk.bad{background:var(--bad2)}
+.chk b{min-width:18px}.chk.ok b{color:var(--ok)}.chk.bad b{color:var(--bad)}
+.chk span small{display:block;color:var(--mute)}
+.manual label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin:6px 0}
+.manual input[type=checkbox]{width:auto}
+.note{font-size:12.5px;color:var(--mute)}
+.warn{color:var(--warn)}
+.pill{border-radius:99px;padding:2px 9px;font-size:12px;background:var(--acc2);color:var(--acc)}
+/* dokumen */
+.docs{display:flex;flex-direction:column;gap:14px}
+.page{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:28px 30px;font:13px/1.5 "Times New Roman",Georgia,serif;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.page h3{text-align:center;margin:12px 0;font-size:15px;letter-spacing:1px}
+.page .kop{border-bottom:2px solid #1f5f4a;padding-bottom:6px;margin-bottom:14px;font-family:system-ui,sans-serif;font-size:11px;color:#444}
+.page .kop b{font-size:14px;color:#1f5f4a;display:block}
+.page table{font-size:12.5px}.page th,.page td{border:1px solid #999;color:#111}.page th{background:#eee;color:#111}
+.page .sign{display:flex;justify-content:space-between;gap:12px;margin-top:34px;text-align:center}
+.page .sign div{flex:1}.page .sign u{display:block;margin-top:46px;font-weight:bold}
+.page .lbl{font-family:system-ui,sans-serif;font-size:10.5px;color:#777;margin-bottom:6px}
+.page dl{display:grid;grid-template-columns:130px 1fr;gap:2px 8px;margin:6px 0}.page dt{color:#444}.page dd{margin:0}
+@media print{
+ body{background:#fff}
+ header.top,nav.tabs,.ui,.card:not(.printcard){display:none!important}
+ main{padding:0;max-width:none}
+ .page{break-after:page;border:0;box-shadow:none;border-radius:0}
+ .page .lbl{display:none}
+}
+</style>
+
+<header class="top">
+  <h1>Tagihan JV: Remunerasi Komite Manajemen</h1>
+  <p>Isi sekali, dokumen keluar dengan nomor, tanggal, nominal, dan deskripsi yang sama.</p>
+  <span class="demo">Versi contoh: semua data di sini fiktif. Data tersimpan di browser ini saja.</span>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+
+<script>
+const MONTH_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTH_ID=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const KEY='tagihanKM.v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(4,'0');
+const fmt=c=>(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtI=n=>Math.round(n).toLocaleString('en-US');
+
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function defaults(){
+  const t=today();const [y,m]=t.split('-').map(Number);
+  return {tab:'input',tanggal:t,pm:m,py:y,kurs:285.71,
+    next:{memo:1,ext:1,inv:1},
+    co:'PT Contoh (Persero) Tbk',coAddr:'Jl. Contoh No. 1, Kota Contoh',coMail:'branch@contoh.example',
+    kodeMemo:'DIV-X',kodeDoc:'CO-BR',
+    head:'Nama Kepala Cabang',mgr:'Nama Manajer',jr:'Nama Staf',ver:'Nama Verifikator',
+    bank:'Bank Contoh',acc:'000-000-0000',accName:'PT CONTOH BRANCH',
+    jv:[{name:'JV Contoh A - Paket S-01',short:'S-01',tin:'000-000-000-00000',pm:'Nama PM A'},{name:'JV Contoh B - Paket S-03c',short:'S-03c',tin:'000-000-000-00001',pm:'Nama PM B'}],
+    members:[{n:'Anggota Contoh 1',pos:'Wakil Ketua',idr:20000000},{n:'Anggota Contoh 2',pos:'Anggota',idr:10000000},{n:'Anggota Contoh 3',pos:'Anggota',idr:10000000}],
+    reg:[],ticks:{},man:{}};
+}
+let S=load();
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.members)return Object.assign(defaults(),x)}catch(e){}return defaults()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{window.claude?.hot?.snapshot(()=>S)}catch(e){}}
+
+/* ---------- hitung ---------- */
+function bracketTax(g){
+  if(g<=20833)return 0;
+  if(g<=33332)return .15*(g-20833);
+  if(g<=66666)return 1875+.20*(g-33333);
+  if(g<=166666)return 8541.80+.25*(g-66667);
+  if(g<=666666)return 33541.80+.30*(g-166667);
+  return 183541.80+.35*(g-666667);
+}
+const ones=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const tens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function w3(n){let s='';if(n>=100){s+=ones[Math.floor(n/100)]+' hundred';n%=100;if(n)s+=' '}
+  if(n>=20){s+=tens[Math.floor(n/10)];if(n%10)s+=' '+ones[n%10]}else if(n)s+=ones[n];return s}
+function words(c){
+  let p=Math.floor(c/100);const cs=c%100;const parts=[];
+  [[1e9,'billion'],[1e6,'million'],[1e3,'thousand']].forEach(([v,nm])=>{if(p>=v){parts.push(w3(Math.floor(p/v))+' '+nm);p%=v}});
+  if(p>0||!parts.length)parts.push(p?w3(p):'zero');
+  let s=parts.join(' ');s=s.charAt(0).toUpperCase()+s.slice(1);
+  return s+' & '+String(cs).padStart(2,'0')+'/100 Pesos only.';
+}
+function ord(d){const j=d%10,k=d%100;return d+(k>=11&&k<=13?'th':j==1?'st':j==2?'nd':j==3?'rd':'th')}
+function dEN(iso){const [y,m,d]=iso.split('-').map(Number);return MONTH_EN[m-1]+' '+ord(d)+', '+y}
+function dID(iso){const [y,m,d]=iso.split('-').map(Number);return d+' '+MONTH_ID[m-1]+' '+y}
+function dShort(iso){const [y,m,d]=iso.split('-').map(Number);return d+'/'+MONTH_EN[m-1].slice(0,3)+'/'+String(y).slice(2)}
+function numbers(){
+  const [y,m]=S.tanggal.split('-').map(Number),r=ROMAN[m-1];
+  const mk=(n,t,code)=>pad(n)+'/'+t+'/'+code+'/'+r+'/'+y;
+  return {y,memo:mk(S.next.memo,'M',S.kodeMemo),
+    ext:[0,1].map(i=>mk(S.next.ext+i,'EXT',S.kodeDoc)),
+    inv:[0,1].map(i=>mk(S.next.inv+i,'INV',S.kodeDoc))};
+}
+function calc(){
+  const kurs=+S.kurs||1;
+  const rows=S.members.map(m=>{const idr=+m.idr||0;const g=Math.round(idr/kurs*100);const tx=Math.round(bracketTax(g/100)*100);return {...m,idr,g,tx,t:g+tx}});
+  const G=rows.reduce((a,r)=>a+r.g,0),T=rows.reduce((a,r)=>a+r.tx,0),total=G+T;
+  const a=Math.ceil(total/2),b=total-a;
+  const idrAll=rows.reduce((x,r)=>x+r.idr,0);
+  return {rows,G,T,total,amt:[a,b],idrTotal:Math.round(total/100*kurs),idrAll,kurs};
+}
+function periodEN(){return MONTH_EN[S.pm-1]+' '+S.py}
+function periodID(){return MONTH_ID[S.pm-1]+' '+S.py}
+function descr(i){return 'Remuneration of '+S.co+' Management Committee of '+S.jv[i].name+' for the Period Covered '+periodEN()}
+function model(){
+  const c=calc(),n=numbers();
+  return {c,n,date:S.tanggal,
+    memo:{no:n.memo,date:S.tanggal,total:c.total},
+    recap:[0,1].map(i=>({no:n.inv[i],date:S.tanggal,desc:descr(i),amt:c.amt[i]})),
+    rop:[0,1].map(i=>({no:n.ext[i],date:S.tanggal,amt:c.amt[i]})),
+    inv:[0,1].map(i=>({no:n.inv[i],date:S.tanggal,amt:c.amt[i],desc:descr(i)}))};
+}
+
+/* ---------- cek otomatis ---------- */
+function usedNos(){const u=new Set();S.reg.forEach(r=>{[r.memo,...r.ext,...r.inv].forEach(x=>u.add(x))});return u}
+function autoChecks(M){
+  const L=[],add=(ok,t,d)=>L.push({ok,t,d});
+  const [y,m]=S.tanggal.split('-').map(Number);
+  add(M.recap.every(r=>r.date===M.date)&&M.inv.every(r=>r.date===M.date)&&M.rop.every(r=>r.date===M.date)&&M.memo.date===M.date,'Tanggal sama di memo, rekap, Request of Payment, dan invoice',dID(M.date));
+  add(M.recap.every((r,i)=>r.amt===M.inv[i].amt&&r.amt===M.rop[i].amt),'Nominal rekap = invoice = Request of Payment, per JV',M.inv.map(i=>fmt(i.amt)).join(' + '));
+  add(M.recap.reduce((a,r)=>a+r.amt,0)===M.memo.total,'Total rekap = total memo = jumlah dua invoice','Total '+fmt(M.memo.total));
+  add(M.c.G+M.c.T===M.memo.total,'Total = gaji bruto PHP + pajak','Bruto '+fmt(M.c.G)+' + pajak '+fmt(M.c.T));
+  add(M.recap.every(r=>r.desc.includes(periodEN()))&&M.inv.every(r=>r.desc.includes(periodEN())),'Periode di semua deskripsi sama',periodEN());
+  add(S.py===y&&S.pm>=1,'Tahun periode = tahun dokumen',String(y));
+  const used=usedNos();const all=[M.n.memo,...M.n.ext,...M.n.inv];
+  const dup=all.filter(x=>used.has(x));
+  add(dup.length===0,'Nomor belum pernah dipakai',dup.length?'Sudah ada di daftar: '+dup.join(', '):'Memo, 2 EXT, 2 INV unik');
+  add(+S.kurs>0&&S.members.length>0&&S.members.every(x=>+x.idr>0),'Kurs dan semua remunerasi terisi','Kurs '+S.kurs);
+  return L;
+}
+
+/* ---------- dokumen ---------- */
+function kop(){return '<div class="kop"><b>'+esc(S.co)+' Branch</b>'+esc(S.coAddr)+' &middot; '+esc(S.coMail)+'</div>'}
+function signBlock(){return '<div class="sign"><div>Acknowledged by,<u>'+esc(S.mgr)+'</u>Manager</div><div>Verified by,<u>'+esc(S.ver)+'</u>Verifier</div><div>Prepared by,<u>'+esc(S.jr)+'</u>Junior Officer</div></div>'}
+function docs(M){
+  const c=M.c,h=[];
+  h.push('<section class="page"><div class="lbl">1 &middot; Memo permohonan pembayaran</div>'+kop()+
+   '<table style="border:0"><tr><td style="border:0;width:50%">Tembusan: Arsip</td><td style="border:0;text-align:right">'+esc(M.memo.no)+'<br>'+dID(M.date)+'</td></tr></table>'+
+   '<p>Kepada Yth.<br>Pimpinan Divisi<br>Dari: Kepala Cabang</p><p><b>Perihal:</b> Permohonan Pembayaran dan Penggunaan Dana di Rekening Bank</p>'+
+   '<p>Sehubungan dengan kewajiban atas Remunerasi Komite Manajemen (KM) di '+esc(S.jv[0].name)+' dan '+esc(S.jv[1].name)+' Bulan '+periodID()+', kami mengajukan permohonan pembayaran dan penggunaan dana dengan data sebagai berikut:</p>'+
+   '<table><tr><th>No.</th><th>Deskripsi</th><th class="n">Nilai PHP</th><th class="n">Nilai IDR</th></tr><tr><td>1</td><td>Remunerasi Komite Manajemen (KM) Bulan '+periodID()+'<br>'+esc(S.jv[0].short)+' dan '+esc(S.jv[1].short)+'</td><td class="n">&#8369; '+fmt(c.total)+'</td><td class="n">Rp '+fmtI(c.idrTotal)+'</td></tr></table>'+
+   '<p class="note">Kurs: &#8369; 1 = Rp '+esc(S.kurs)+'</p><p>Atas perhatian dan kerjasamanya, diucapkan terima kasih.</p>'+
+   '<div class="sign"><div></div><div>'+esc(S.head)+'<br>Kepala Cabang<u>&nbsp;</u></div></div></section>');
+  h.push('<section class="page"><div class="lbl">2 &middot; Rekap invoice</div>'+kop()+'<h3>INVOICE RECAPITULATION</h3>'+
+   S.jv.map((j,i)=>'<dl><dt>Vendor '+(i+1)+'</dt><dd>'+esc(j.name)+'</dd><dt>TIN</dt><dd>'+esc(j.tin)+'</dd></dl>').join('')+
+   '<table><tr><th>No.</th><th>Doc. No.</th><th>Date</th><th>Description</th><th class="n">Amount</th></tr>'+
+   M.recap.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.no)+'</td><td>'+dShort(r.date)+'</td><td>'+esc(r.desc)+'</td><td class="n">'+fmt(r.amt)+'</td></tr>').join('')+
+   '<tr><td colspan="4"><b>TOTAL</b></td><td class="n"><b>'+fmt(M.recap.reduce((a,r)=>a+r.amt,0))+'</b></td></tr></table>'+
+   '<p><i>Amount in words: '+words(M.recap.reduce((a,r)=>a+r.amt,0))+'</i></p>'+signBlock()+'</section>');
+  for(let i=0;i<2;i++){
+    const j=S.jv[i];
+    h.push('<section class="page"><div class="lbl">'+(3+i*2)+' &middot; Request of Payment '+esc(j.short)+'</div>'+kop()+
+     '<p>No.: '+esc(M.rop[i].no)+'<br>'+dEN(M.date)+'<br>Attachment: 1 (one) set</p><p>To<br>Project Manager<br>'+esc(j.name)+'</p>'+
+     '<p><b>Subject:</b> Request of Payment for Remuneration of '+esc(S.co)+' Management Committee of '+esc(j.name)+' for the Period Covered '+periodEN()+'</p><p>Dear Sir,</p>'+
+     '<p>We herewith would like to claim payment for '+esc(descr(i).replace('Remuneration','remuneration'))+' in the amount of &#8369; '+fmt(M.rop[i].amt)+' ('+words(M.rop[i].amt).replace(/^./,x=>x.toLowerCase())+') with the details hereby attached.</p>'+
+     '<p>Kindly transfer the payment to:<br>Bank: '+esc(S.bank)+'<br>Account Number: '+esc(S.acc)+'<br>Account Name: '+esc(S.accName)+'</p><p>Thank you very much for your kind attention and cooperation.</p>'+
+     '<div class="sign"><div></div><div>'+esc(S.co)+'<br>Branch<u>'+esc(S.head)+'</u>Branch Head</div></div></section>');
+    h.push('<section class="page"><div class="lbl">'+(4+i*2)+' &middot; Invoice '+esc(j.short)+'</div>'+kop()+'<h3>I N V O I C E</h3>'+
+     '<dl><dt>To</dt><dd>'+esc(j.name)+'</dd><dt>TIN</dt><dd>'+esc(j.tin)+'</dd><dt>Invoice Number</dt><dd>'+esc(M.inv[i].no)+'</dd><dt>Invoice Date</dt><dd>'+dEN(M.date)+'</dd></dl>'+
+     '<table><tr><th>No.</th><th>In payment of</th><th class="n">Amount</th></tr><tr><td>1</td><td>'+esc(M.inv[i].desc)+'</td><td class="n">&#8369; '+fmt(M.inv[i].amt)+'</td></tr>'+
+     '<tr><td></td><td class="n">Billing Rate</td><td class="n">&#8369; '+fmt(M.inv[i].amt)+'</td></tr><tr><td></td><td class="n">VAT 12%</td><td class="n">&#8369; 0.00</td></tr><tr><td></td><td class="n">EWT 2%</td><td class="n">&#8369; 0.00</td></tr>'+
+     '<tr><td></td><td class="n"><b>Amount</b></td><td class="n"><b>&#8369; '+fmt(M.inv[i].amt)+'</b></td></tr></table>'+
+     '<p><i>Amount in words: '+words(M.inv[i].amt)+'</i></p><p class="note">Considering that such transactions are carried out within the company (intra-corporate), our invoice is not subject to any tax pursuant to BIR regulations.</p>'+
+     '<div class="sign"><div></div><div>'+esc(S.co)+'<br>Branch<u>'+esc(S.head)+'</u>Branch Head</div></div></section>');
+  }
+  h.push('<section class="page"><div class="lbl">7 &middot; Rincian perhitungan</div>'+kop()+'<h3>MANAGEMENT COMMITTEE REMUNERATION - '+periodEN().toUpperCase()+'</h3>'+
+   '<table><tr><th>No.</th><th>Name</th><th>Position</th><th class="n">IDR</th><th class="n">PHP (gross)</th><th class="n">Withholding tax</th><th class="n">Invoiced</th></tr>'+
+   c.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.n)+'</td><td>'+esc(r.pos)+'</td><td class="n">'+fmtI(r.idr)+'</td><td class="n">'+fmt(r.g)+'</td><td class="n">'+fmt(r.tx)+'</td><td class="n">'+fmt(r.t)+'</td></tr>').join('')+
+   '<tr><td colspan="3"><b>TOTAL</b></td><td class="n"><b>'+fmtI(c.idrAll)+'</b></td><td class="n"><b>'+fmt(c.G)+'</b></td><td class="n"><b>'+fmt(c.T)+'</b></td><td class="n"><b>'+fmt(c.total)+'</b></td></tr></table>'+
+   '<p class="note">Exchange rate: PHP 1 = IDR '+esc(S.kurs)+'. Dibagi dua JV: '+esc(S.jv[0].short)+' &#8369; '+fmt(c.amt[0])+' dan '+esc(S.jv[1].short)+' &#8369; '+fmt(c.amt[1])+'. Selisih pembulatan 1 sen dimasukkan ke JV kedua agar total persis sama.</p></section>');
+  return h.join('');
+}
+
+/* ---------- tampilan ---------- */
+const TABS=[['input','1. Input'],['dok','2. Dokumen'],['cek','3. Cek'],['daftar','4. Daftar tagihan']];
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,v])=>'<button class="'+(S.tab===k?'on':'')+'" data-t="'+k+'">'+v+'</button>').join('');
+  $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){S.tab=t;save();render()}}}
+function render(){renderTabs();({input:vInput,dok:vDok,cek:vCek,daftar:vDaftar})[S.tab]()}
+
+function fld(label,id,val,type='text',extra=''){return '<div><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'" value="'+esc(val)+'" '+extra+'></div>'}
+function vInput(){
+  const c=calc(),n=numbers();
+  $('#main').innerHTML=
+  '<div class="card"><h2>Periode dan nomor</h2><div class="grid">'+
+   fld('Tanggal dokumen','f_tanggal',S.tanggal,'date')+
+   '<div><label for="f_pm">Bulan periode</label><select id="f_pm">'+MONTH_ID.map((m,i)=>'<option value="'+(i+1)+'"'+(S.pm==i+1?' selected':'')+'>'+m+'</option>').join('')+'</select></div>'+
+   fld('Tahun periode','f_py',S.py,'number')+fld('Kurs (1 PHP = ... IDR)','f_kurs',S.kurs,'number','step="0.01"')+
+   fld('Nomor memo berikutnya','f_nmemo',S.next.memo,'number')+fld('Nomor EXT berikutnya (2 nomor)','f_next',S.next.ext,'number')+fld('Nomor INV berikutnya (2 nomor)','f_ninv',S.next.inv,'number')+
+  '</div><p class="note" id="nolive">Nomor yang akan dipakai: '+esc(n.memo)+' &middot; '+esc(n.ext[0])+' &middot; '+esc(n.inv[0])+'</p></div>'+
+  '<div class="card"><h2>Anggota komite (remunerasi per bulan, total semua JV, dalam IDR)</h2><div id="mem">'+
+   S.members.map((m,i)=>'<div class="mem"><div><label>Nama</label><input data-i="'+i+'" data-k="n" value="'+esc(m.n)+'"></div><div><label>Jabatan</label><input data-i="'+i+'" data-k="pos" value="'+esc(m.pos)+'"></div><div><label>IDR</label><input type="number" data-i="'+i+'" data-k="idr" value="'+esc(m.idr)+'"><small class="note idrf" id="idrf'+i+'">Rp '+fmtI(m.idr||0)+'</small></div><div class="x"><button class="btn danger" data-del="'+i+'">Hapus</button></div></div>').join('')+
+  '</div><button class="btn sec" id="addm">+ Tambah anggota</button></div>'+
+  '<div class="card"><h2>Hasil hitung</h2><div class="kpi" id="kpi"></div><p class="note">Pajak penghasilan bulanan dihitung dari tarif progresif per orang, lalu ditambahkan ke tagihan. Selisih pembulatan 1 sen masuk ke JV kedua.</p></div>'+
+  '<details class="card"><summary><b>Pengaturan perusahaan, JV, dan rekening</b> (data contoh, ganti sesuai kebutuhan)</summary><div class="grid" style="margin-top:10px">'+
+   fld('Nama perusahaan','s_co',S.co)+fld('Alamat','s_coAddr',S.coAddr)+fld('Email','s_coMail',S.coMail)+fld('Kode nomor memo','s_kodeMemo',S.kodeMemo)+fld('Kode nomor EXT/INV','s_kodeDoc',S.kodeDoc)+
+   fld('Kepala cabang','s_head',S.head)+fld('Manajer','s_mgr',S.mgr)+fld('Staf penyusun','s_jr',S.jr)+fld('Verifikator','s_ver',S.ver)+
+   fld('Bank','s_bank',S.bank)+fld('No. rekening','s_acc',S.acc)+fld('Nama rekening','s_accName',S.accName)+
+   fld('JV 1 nama','s_jv0name',S.jv[0].name)+fld('JV 1 kode','s_jv0short',S.jv[0].short)+fld('JV 1 TIN','s_jv0tin',S.jv[0].tin)+
+   fld('JV 2 nama','s_jv1name',S.jv[1].name)+fld('JV 2 kode','s_jv1short',S.jv[1].short)+fld('JV 2 TIN','s_jv1tin',S.jv[1].tin)+
+  '</div></details>'+
+  '<div class="row"><button class="btn" id="go">Lihat dokumen</button><button class="btn danger" id="reset">Kembalikan data contoh</button></div>';
+  paintKpi();
+  const bind=(id,fn)=>{const e=$('#'+id);if(e)e.oninput=()=>{fn(e.value);save();paintKpi();$('#nolive').innerHTML='Nomor yang akan dipakai: '+esc(numbers().memo)+' &middot; '+esc(numbers().ext[0])+' &middot; '+esc(numbers().inv[0])}};
+  bind('f_tanggal',v=>{S.tanggal=v;const [y,m]=v.split('-').map(Number);if(y){S.py=y;S.pm=m;$('#f_py').value=y;$('#f_pm').value=m}});
+  bind('f_pm',v=>S.pm=+v);bind('f_py',v=>S.py=+v);bind('f_kurs',v=>S.kurs=v);
+  bind('f_nmemo',v=>S.next.memo=+v||1);bind('f_next',v=>S.next.ext=+v||1);bind('f_ninv',v=>S.next.inv=+v||1);
+  ['co','coAddr','coMail','kodeMemo','kodeDoc','head','mgr','jr','ver','bank','acc','accName'].forEach(k=>bind('s_'+k,v=>S[k]=v));
+  [0,1].forEach(i=>['name','short','tin'].forEach(k=>bind('s_jv'+i+k,v=>S.jv[i][k]=v)));
+  $('#mem').oninput=e=>{const t=e.target;if(t.dataset.i==null)return;S.members[+t.dataset.i][t.dataset.k]=t.dataset.k==='idr'?+t.value:t.value;if(t.dataset.k==='idr'){const f=$('#idrf'+t.dataset.i);if(f)f.textContent='Rp '+fmtI(+t.value||0)}save();paintKpi()};
+  $('#mem').onclick=e=>{const d=e.target.dataset.del;if(d!=null&&S.members.length>1){S.members.splice(+d,1);save();vInput()}};
+  $('#addm').onclick=()=>{S.members.push({n:'',pos:'Anggota',idr:0});save();vInput()};
+  $('#go').onclick=()=>{S.tab='dok';save();render()};
+  $('#reset').onclick=()=>{if($('#reset').dataset.s){const t=S.reg;S=defaults();S.reg=t;save();render()}else{$('#reset').dataset.s=1;$('#reset').textContent='Klik lagi untuk memastikan'}};
+}
+function paintKpi(){const c=calc(),e=$('#kpi');if(!e)return;
+  e.innerHTML='<div><small>Total tagihan (PHP)</small><span class="big">'+fmt(c.total)+'</span></div><div><small>'+esc(S.jv[0].short)+'</small><b>'+fmt(c.amt[0])+'</b></div><div><small>'+esc(S.jv[1].short)+'</small><b>'+fmt(c.amt[1])+'</b></div><div><small>Pajak dipotong</small><b>'+fmt(c.T)+'</b></div><div><small>Setara IDR</small><b>Rp '+fmtI(c.idrTotal)+'</b></div>'}
+
+function vDok(){
+  const M=model(),L=autoChecks(M),bad=L.filter(x=>!x.ok).length;
+  $('#main').innerHTML='<div class="card ui"><div class="row"><span class="pill">'+(bad?bad+' cek gagal':'Semua cek otomatis lolos')+'</span><button class="btn sec" id="tocek">Lihat cek</button><button class="btn" id="prn">Cetak / simpan PDF</button><button class="btn sec" id="cp">Salin ringkasan</button></div><p class="note" id="msg">Jika tombol cetak tidak bereaksi di tampilan ini, buka link aplikasi di tab browser sendiri, lalu pilih Cetak dan "Simpan sebagai PDF".</p></div><div class="docs">'+docs(M)+'</div>';
+  $('#tocek').onclick=()=>{S.tab='cek';save();render()};
+  $('#prn').onclick=()=>{try{window.print()}catch(e){}};
+  $('#cp').onclick=async()=>{const t=['Memo '+M.n.memo,'Total PHP '+fmt(M.c.total),...[0,1].map(i=>S.jv[i].short+': EXT '+M.n.ext[i]+', INV '+M.n.inv[i]+', PHP '+fmt(M.c.amt[i]))].join('\n');
+    try{await navigator.clipboard.writeText(t);$('#msg').textContent='Ringkasan disalin.'}catch(e){$('#msg').textContent='Salin manual:\n'+t}};
+}
+
+const MC=[['Pastikan nominal gaji sudah sesuai surat keputusan/kesepakatan terbaru'],['Pastikan kurs sesuai kebijakan internal bulan ini'],['Kepala cabang sudah membaca draft'],['Dokumen sudah ditandatangani dan dipindai']];
+function vCek(){
+  const M=model(),L=autoChecks(M),allAuto=L.every(x=>x.ok),allTick=MC.every((_,i)=>S.ticks['m'+i]);
+  const man=S.man;
+  $('#main').innerHTML=
+  '<div class="card"><h2>Cek otomatis atas paket yang sedang dibuat</h2>'+L.map(x=>'<div class="chk '+(x.ok?'ok':'bad')+'"><b>'+(x.ok?'&#10003;':'&#10007;')+'</b><span>'+x.t+'<small>'+esc(x.d)+'</small></span></div>').join('')+'</div>'+
+  '<div class="card manual"><h2>Checklist manual</h2>'+MC.map((c,i)=>'<label><input type="checkbox" data-m="'+i+'"'+(S.ticks['m'+i]?' checked':'')+'>'+c[0]+'</label>').join('')+'</div>'+
+  '<div class="card"><div class="row"><button class="btn" id="saveb"'+(allAuto&&allTick?'':' disabled')+'>Simpan ke daftar sebagai "Siap kirim"</button><button class="btn sec" id="saved">Simpan sebagai draft</button></div><p class="note" id="smsg">'+(allAuto&&allTick?'Semua cek lolos.':'Tombol "Siap kirim" aktif setelah semua cek otomatis lolos dan checklist manual dicentang.')+'</p></div>'+
+  '<div class="card"><h2>Cek dokumen yang sudah dibuat (misalnya dari Excel lama)</h2><p class="note">Ketik angka dari dokumen yang sudah jadi. Aplikasi membandingkannya dengan hitungan di atas dan jumlah antar-dokumen.</p><div class="grid">'+
+   fld('Tanggal di memo','m_tm',man.tm||'','date')+fld('Tanggal di rekap','m_tr',man.tr||'','date')+fld('Tanggal di invoice JV 1','m_t1',man.t1||'','date')+fld('Tanggal di invoice JV 2','m_t2',man.t2||'','date')+
+   fld('Nominal invoice JV 1','m_a1',man.a1||'','number','step="0.01"')+fld('Nominal invoice JV 2','m_a2',man.a2||'','number','step="0.01"')+fld('Total di rekap','m_tr2',man.totr||'','number','step="0.01"')+fld('Total di memo','m_tm2',man.totm||'','number','step="0.01"')+
+  '</div><div class="row" style="margin-top:10px"><button class="btn sec" id="demo">Isi contoh dokumen yang salah</button></div><div id="mres" style="margin-top:10px"></div></div>';
+  $('#main').onchange=e=>{const t=e.target;if(t.dataset.m!=null){S.ticks['m'+t.dataset.m]=t.checked;save();vCek()}};
+  const mk={m_tm:'tm',m_tr:'tr',m_t1:'t1',m_t2:'t2',m_a1:'a1',m_a2:'a2',m_tr2:'totr',m_tm2:'totm'};
+  Object.keys(mk).forEach(id=>{$('#'+id).oninput=e=>{S.man[mk[id]]=e.target.value;save();paintMan(M)}});
+  $('#demo').onclick=()=>{const d=new Date(S.tanggal+'T00:00:00');const prev=new Date(d);prev.setMonth(d.getMonth()-1);
+    const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+    S.man={tm:S.tanggal,tr:iso(prev),t1:S.tanggal,t2:S.tanggal,a1:(M.c.amt[0]/100).toFixed(2),a2:(M.c.amt[1]/100).toFixed(2),totr:((M.c.total-1)/100).toFixed(2),totm:((M.c.total-1)/100).toFixed(2)};save();vCek()};
+  $('#saveb').onclick=()=>commit('Siap kirim',M);$('#saved').onclick=()=>commit('Draft',M);
+  paintMan(M);
+}
+function paintMan(M){
+  const m=S.man,out=[],add=(ok,t,d)=>out.push('<div class="chk '+(ok?'ok':'bad')+'"><b>'+(ok?'&#10003;':'&#10007;')+'</b><span>'+t+'<small>'+d+'</small></span></div>');
+  const to=x=>Math.round(parseFloat(x)*100);
+  const has=Object.values(m).some(v=>v);if(!has){$('#mres').innerHTML='';return}
+  [['tm','memo'],['tr','rekap'],['t1','invoice JV 1'],['t2','invoice JV 2']].forEach(([k,l])=>{if(m[k])add(m[k]===S.tanggal,'Tanggal '+l,m[k]===S.tanggal?dID(m[k]):'tertulis '+dID(m[k])+', seharusnya '+dID(S.tanggal))});
+  [['a1',0,'invoice JV 1'],['a2',1,'invoice JV 2']].forEach(([k,i,l])=>{if(m[k]){const d=to(m[k])-M.c.amt[i];add(d===0,'Nominal '+l,d===0?fmt(to(m[k])):'tertulis '+fmt(to(m[k]))+', hitungan '+fmt(M.c.amt[i])+(Math.abs(d)<=1?' (selisih pembulatan 1 sen)':''))}});
+  if(m.a1&&m.a2){const s=to(m.a1)+to(m.a2);
+    if(m.totr)add(to(m.totr)===s,'Total rekap = jumlah dua invoice',to(m.totr)===s?fmt(s):'dua invoice berjumlah '+fmt(s)+', total rekap '+fmt(to(m.totr)));
+    if(m.totm)add(to(m.totm)===s,'Total memo = jumlah dua invoice',to(m.totm)===s?fmt(s):'dua invoice berjumlah '+fmt(s)+', total memo '+fmt(to(m.totm)))}
+  $('#mres').innerHTML=out.join('');
+}
+function commit(status,M){
+  const used=usedNos(),all=[M.n.memo,...M.n.ext,...M.n.inv];
+  if(all.some(x=>used.has(x))){$('#smsg').textContent='Gagal: ada nomor yang sudah ada di daftar. Naikkan nomor di tab Input.';return}
+  S.reg.unshift({id:Date.now(),periode:periodEN(),tanggal:S.tanggal,memo:M.n.memo,ext:M.n.ext,inv:M.n.inv,total:M.c.total,amt:M.c.amt,status});
+  S.next.memo+=1;S.next.ext+=2;S.next.inv+=2;S.ticks={};S.tab='daftar';save();render();
+}
+function vDaftar(){
+  const R=S.reg;
+  $('#main').innerHTML='<div class="card"><div class="row"><h2 style="margin:0;flex:1">Daftar tagihan ('+R.length+')</h2><button class="btn sec" id="csv"'+(R.length?'':' disabled')+'>Salin sebagai CSV</button></div>'+
+  (R.length?'<div class="tw"><table><tr><th>Periode</th><th>Tanggal</th><th>Nomor</th><th class="n">Total PHP</th><th>Status</th><th></th></tr>'+
+   R.map(r=>'<tr><td>'+esc(r.periode)+'</td><td>'+dID(r.tanggal)+'</td><td>'+esc(r.memo)+'<br>'+esc(r.ext.join(', '))+'<br>'+esc(r.inv.join(', '))+'</td><td class="n">'+fmt(r.total)+'</td><td><select data-st="'+r.id+'">'+['Draft','Siap kirim','Terkirim','Dibayar'].map(s=>'<option'+(r.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></td><td><button class="btn danger" data-rm="'+r.id+'">Hapus</button></td></tr>').join('')+'</table></div>':'<p class="note">Belum ada tagihan. Simpan dari tab Cek.</p>')+
+  '<p class="note" id="cmsg">Daftar ini tersimpan di browser perangkat ini. Berbagi data antar pegawai belum dibuat di versi ini.</p></div>';
+  $('#main').onchange=e=>{const id=e.target.dataset.st;if(id){S.reg.find(r=>r.id==id).status=e.target.value;save()}};
+  $('#main').onclick=e=>{const id=e.target.dataset.rm;if(id){S.reg=S.reg.filter(r=>r.id!=id);save();vDaftar()}};
+  const b=$('#csv');if(b)b.onclick=async()=>{const t=['periode,tanggal,memo,ext,inv,total_php,status',...R.map(r=>[r.periode,r.tanggal,r.memo,r.ext.join(' | '),r.inv.join(' | '),(r.total/100).toFixed(2),r.status].map(x=>'"'+x+'"').join(','))].join('\n');
+    try{await navigator.clipboard.writeText(t);$('#cmsg').textContent='CSV disalin ke clipboard.'}catch(e){$('#cmsg').textContent='Salin manual:\n'+t}};
+}
+try{const h=window.claude?.hot;if(h&&h.ready){h.ready(d=>{if(d&&d.members){S=Object.assign(defaults(),d)}render()})}else render()}catch(e){render()}
+</script>
+</body>
+</html>
